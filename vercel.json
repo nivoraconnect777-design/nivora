@@ -2,9 +2,26 @@
   "buildCommand": "cd frontend && npm install && npm run build",
   "outputDirectory": "frontend/dist",
   "installCommand": "npm install --prefix frontend && npm install --prefix backend && cd backend && npx prisma generate",
+  "functions": {
+    "api/index.ts": {
+      "includeFiles": "frontend/dist/index.html"
+    }
+  },
   "rewrites": [
     {
       "source": "/api/(.*)",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/profile/:username",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/post/:id",
       "destination": "/api/index"
     },
     {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useThemeStore } from '../stores/themeStore';
@@ -53,6 +53,19 @@ export default function ProfilePage() {
   });
 
   const profileUser = data;
+
+  useEffect(() => {
+    if (profileUser?.username) {
+      const displayName = profileUser.displayName?.trim();
+      document.title =
+        displayName && displayName !== profileUser.username
+          ? `${displayName} (@${profileUser.username}) • Nivora`
+          : `@${profileUser.username} • Nivora`;
+    }
+    return () => {
+      document.title = 'Nivora — Share Photos, Reels & Connect';
+    };
+  }, [profileUser?.username, profileUser?.displayName]);
 
   const tabs = [
     { id: 'posts', label: 'Posts', icon: Grid },

@@ -82,3 +82,41 @@ export const authenticate = async (
     }
   }
 };
+
+export const optionalAuthenticate = async (
+  req: Request,
+  _res: Response,
+  next: NextFunction
+) => {
+  try {
+    const token = req.cookies?.accessToken || req.headers.authorization?.replace('Bearer ', '');
+
+    if (!token || !process.env.JWT_SECRET) {
+      return next();
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET) as { userId?: string };
+
+    if (!decoded.userId) {
+      return next();
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.userId },
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        profilePicUrl: true,
+      },
+    });
+
+    if (user) {
+      req.user = user;
+    }
+  } catch {
+    // Ignore invalid/expired tokens for optional auth routes
+  }
+
+  return next();
+};

@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Allow: /profile/
+Allow: /post/
+Disallow: /api/
+Disallow: /home
+Disallow: /settings
+Disallow: /messages
+Disallow: /notifications
+Disallow: /bookmarks
+Disallow: /call/
+Disallow: /auth/
+Disallow: /verify-email
+Disallow: /verify-email-pending
+Disallow: /reset-password
+
+Sitemap: https://nivora-omega.vercel.app/sitemap.xml

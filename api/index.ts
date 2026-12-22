@@ -16,12 +16,16 @@ import streamRoutes from '../backend/src/routes/streamRoutes';
 import notificationRoutes from '../backend/src/routes/notificationRoutes';
 import storyRoutes from '../backend/src/routes/storyRoutes';
 import healthRoutes from '../backend/src/routes/healthRoutes';
+import seoRoutes from '../backend/src/routes/seoRoutes';
 
 // Import middleware
 import { errorHandler } from '../backend/src/middleware/errorHandler';
 import { notFoundHandler } from '../backend/src/middleware/notFoundHandler';
 
 const app = express();
+
+// SEO HTML & dynamic sitemap routes (mounted before helmet so default CSP does not block SPA scripts or external media)
+app.use(seoRoutes);
 
 // Middleware
 app.use(helmet());

@@ -203,7 +203,7 @@ export const getPosts = async (req: AuthRequest, res: Response) => {
                 },
                 likes: {
                     where: {
-                        userId: req.user?.id,
+                        userId: req.user?.id ?? '__unauthenticated__',
                     },
                     select: {
                         userId: true,
@@ -211,7 +211,7 @@ export const getPosts = async (req: AuthRequest, res: Response) => {
                 },
                 savedBy: {
                     where: {
-                        userId: req.user?.id,
+                        userId: req.user?.id ?? '__unauthenticated__',
                     },
                     select: {
                         userId: true,
@@ -289,7 +289,7 @@ export const getPostById = async (req: AuthRequest, res: Response) => {
                 },
                 likes: {
                     where: {
-                        userId: req.user?.id,
+                        userId: req.user?.id ?? '__unauthenticated__',
                     },
                     select: {
                         userId: true,
@@ -297,7 +297,7 @@ export const getPostById = async (req: AuthRequest, res: Response) => {
                 },
                 savedBy: {
                     where: {
-                        userId: req.user?.id,
+                        userId: req.user?.id ?? '__unauthenticated__',
                     },
                     select: {
                         userId: true,

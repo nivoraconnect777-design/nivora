@@ -50,6 +50,20 @@ export default function PostPage() {
         }
     }, [inView, fetchNextPage, hasNextPage]);
 
+    useEffect(() => {
+        if (postData?.user?.username) {
+            const caption = postData.caption?.trim();
+            const shortCaption =
+                caption && caption.length > 60 ? `${caption.slice(0, 57)}...` : caption;
+            document.title = shortCaption
+                ? `@${postData.user.username} on Nivora: "${shortCaption}"`
+                : `Post by @${postData.user.username} • Nivora`;
+        }
+        return () => {
+            document.title = 'Nivora — Share Photos, Reels & Connect';
+        };
+    }, [postData?.user?.username, postData?.caption]);
+
     if (postLoading) {
         return (
             <div className="flex justify-center py-20">
