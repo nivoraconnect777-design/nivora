@@ -21,6 +21,7 @@ import seoRoutes from '../backend/src/routes/seoRoutes';
 // Import middleware
 import { errorHandler } from '../backend/src/middleware/errorHandler';
 import { notFoundHandler } from '../backend/src/middleware/notFoundHandler';
+import prisma from '../backend/src/config/database';
 
 const app = express();
 
@@ -42,6 +43,26 @@ app.use(cookieParser());
 // Health check
 app.get('/api/health', (req: Request, res: Response) => {
   res.json({ status: 'ok', message: 'Server is running' });
+});
+
+// Database keep-alive ping (called daily by Vercel Cron to prevent Supabase free-tier pausing)
+app.get('/api/keep-alive', async (_req: Request, res: Response) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({
+      success: true,
+      status: 'awake',
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error: any) {
+    console.error('Keep-alive DB ping failed:', error);
+    res.status(500).json({
+      success: false,
+      status: 'error',
+      error: error.message,
+      timestamp: new Date().toISOString(),
+    });
+  }
 });
 
 // Routes

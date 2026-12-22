@@ -107,11 +107,11 @@ export const checkFollowStatus = async (req: Request, res: Response, next: NextF
       throw createError('User ID required', 400, 'VALIDATION_FAILED');
     }
 
-    const isFollowing = await followService.isFollowing(followerId, followingId);
+    const status = await followService.getFollowStatus(followerId, followingId);
 
     res.json({
       success: true,
-      data: { isFollowing },
+      data: status,
     });
   } catch (error: any) {
     next(createError(error.message, 400, 'CHECK_FAILED'));

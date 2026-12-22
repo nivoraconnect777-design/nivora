@@ -157,6 +157,34 @@ class FollowService {
     return !!follow;
   }
 
+  async getFollowStatus(currentUserId: string, targetUserId: string) {
+    const [followingRecord, followedByRecord] = await Promise.all([
+      prisma.follow.findUnique({
+        where: {
+          followerId_followingId: {
+            followerId: currentUserId,
+            followingId: targetUserId,
+          },
+        },
+        select: { id: true },
+      }),
+      prisma.follow.findUnique({
+        where: {
+          followerId_followingId: {
+            followerId: targetUserId,
+            followingId: currentUserId,
+          },
+        },
+        select: { id: true },
+      }),
+    ]);
+
+    return {
+      isFollowing: !!followingRecord,
+      isFollowedBy: !!followedByRecord,
+    };
+  }
+
   async getFollowCounts(userId: string) {
     const [followersCount, followingCount] = await Promise.all([
       prisma.follow.count({ where: { followingId: userId } }),

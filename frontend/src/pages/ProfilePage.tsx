@@ -4,7 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useThemeStore } from '../stores/themeStore';
 import { useAuthStore } from '../stores/authStore';
 import { Settings, Grid, Film, Bookmark, Camera, Loader2, MessageCircle } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '../lib/api';
 import EditProfileModal from '../components/profile/EditProfileModal';
 import FollowersModal from '../components/profile/FollowersModal';
@@ -17,6 +17,7 @@ export default function ProfilePage() {
   const { user: currentUser } = useAuthStore();
   const { username } = useParams<{ username: string }>();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('posts');
   const [showFollowersModal, setShowFollowersModal] = useState(false);
@@ -135,9 +136,9 @@ export default function ProfilePage() {
           </motion.div>
 
           {/* Profile Info */}
-          <div className="flex-1 text-center md:text-left">
-            <div className="flex flex-col md:flex-row items-center gap-4 mb-4">
-              <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <div className="flex-1 min-w-0 text-center md:text-left">
+            <div className="flex flex-col md:flex-row md:flex-wrap items-center gap-4 mb-4">
+              <h1 className={`text-2xl md:text-3xl font-bold break-words ${isDark ? 'text-white' : 'text-gray-900'}`}>
                 {profileUser?.username}
               </h1>
 
@@ -167,18 +168,33 @@ export default function ProfilePage() {
                   </motion.button>
                 </div>
               ) : (
-                <div className="flex gap-2">
-                  <FollowButton userId={profileUser.id} size="md" />
+                <div className="flex flex-wrap justify-center md:justify-start gap-2">
+                  <FollowButton
+                    userId={profileUser.id}
+                    size="md"
+                    onFollowChange={(nowFollowing) => {
+                      queryClient.setQueryData(['profile', profileUsername], (old: any) => {
+                        if (!old?.stats) return old;
+                        return {
+                          ...old,
+                          stats: {
+                            ...old.stats,
+                            followers: Math.max(0, (old.stats.followers || 0) + (nowFollowing ? 1 : -1)),
+                          },
+                        };
+                      });
+                    }}
+                  />
                   <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.96 }}
                     onClick={handleMessage}
-                    className={`px-6 py-2 rounded-xl font-semibold transition-colors flex items-center gap-2 ${isDark
+                    className={`px-4 py-2 text-sm md:text-base rounded-xl font-semibold transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 ${isDark
                       ? 'bg-gray-700 text-white hover:bg-gray-600'
                       : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
                       }`}
                   >
-                    <MessageCircle className="w-5 h-5" />
+                    <MessageCircle className="w-4 h-4 md:w-5 md:h-5" />
                     Message
                   </motion.button>
                 </div>
@@ -186,7 +202,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Stats */}
-            <div className="flex gap-8 mb-4 justify-center md:justify-start">
+            <div className="flex flex-wrap gap-6 md:gap-8 mb-4 justify-center md:justify-start">
               <div className="text-center">
                 <div className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                   {profileUser?.stats?.posts || 0}
